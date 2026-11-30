@@ -18,6 +18,7 @@ export interface ReceiptItem {
   invoiceId: string;
   orderId: string;
   sppg: string;
+  koperasi?: string;
   paidAt: string;
   totalAmount: number;
   products: ReceiptProduct[];
@@ -26,6 +27,7 @@ export interface ReceiptItem {
 // 3. Interface State & Actions
 interface ReceiptStore {
   receipts: ReceiptItem[];
+  addReceipt: (receipt: ReceiptItem) => void;
   addReceiptFromInvoice: (invoice: InvoiceItem) => void;
 }
 
@@ -39,6 +41,7 @@ export const useReceiptStore = create<ReceiptStore>()(
           invoiceId: "INV-251026-04",
           orderId: "ORD-251026-04",
           sppg: "SPPG Kulon Progo Galur Pandowan",
+          koperasi: "Koperasi Budi Luhur",
           paidAt: "25-10-2026 14:30",
           totalAmount: 675000,
           products: [
@@ -59,6 +62,11 @@ export const useReceiptStore = create<ReceiptStore>()(
           ],
         },
       ],
+
+      addReceipt: (receipt) =>
+        set((state) => ({
+          receipts: [receipt, ...state.receipts.filter((r) => r.receiptId !== receipt.receiptId)],
+        })),
 
       addReceiptFromInvoice: (invoice) => {
         const now = new Date();

@@ -498,6 +498,18 @@ export const useProductStore = create<InventoryState>()(
                 )
                 : [newReworkedItem, ...s.reworkedList];
 
+            // Sinkronkan pembaruan status retur ke SPPG
+            try {
+              const { useSppgSystemStore } = require("./useSppgSystemStore");
+              useSppgSystemStore.getState().updateSppgReturnStatus(
+                returnItem.orderId || "",
+                returnItem.productId || "",
+                "Olah Kembali"
+              );
+            } catch (err) {
+              console.error("Sync return status to SPPG error:", err);
+            }
+
             return {
               returnList: updatedReturnList,
               reworkedList: updatedReworkedList,
@@ -507,6 +519,7 @@ export const useProductStore = create<InventoryState>()(
               id: Date.now(),
               returnId: id,
               stockId: returnItem.stockId || "STK-251026-02",
+              orderId: returnItem.orderId || "ORD-251026-04",
               productId: returnItem.productId,
               name: returnItem.name,
               qty: returnItem.qty,
@@ -515,6 +528,18 @@ export const useProductStore = create<InventoryState>()(
               status: "Rusak",
               date: dateFormatted,
             };
+
+            // Sinkronkan pembaruan status retur ke SPPG
+            try {
+              const { useSppgSystemStore } = require("./useSppgSystemStore");
+              useSppgSystemStore.getState().updateSppgReturnStatus(
+                returnItem.orderId || "",
+                returnItem.productId || "",
+                "Rusak"
+              );
+            } catch (err) {
+              console.error("Sync return status to SPPG error:", err);
+            }
 
             return {
               returnList: updatedReturnList,

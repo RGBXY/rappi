@@ -72,7 +72,32 @@ export default function OrderTable() {
     // 2. Langsung buat data invoice otomatis di useInvoiceStore
     const newInvoice = invoiceStore.createInvoiceFromOrder(order);
 
-    // 3. Tutup modal & beri notifikasi toast
+    // 3. Sinkronkan pembaruan status dan faktur ke SPPG
+    try {
+      const { useSppgSystemStore } = require("@/stores/useSppgSystemStore");
+      useSppgSystemStore.getState().updateOrderStatus(order.orderId, "Diterima");
+      useSppgSystemStore.getState().addIncomingInvoice({
+        id: newInvoice.id,
+        invoiceId: newInvoice.invoiceId,
+        orderId: newInvoice.orderId,
+        koperasi: "Koperasi Budi Luhur",
+        date: newInvoice.date,
+        status: "Belum Dibayar",
+        totalAmount: newInvoice.totalAmount,
+        products: newInvoice.products.map((p: any) => ({
+          productId: p.productId,
+          stockId: p.stockId || "STK-251026-01",
+          name: p.name,
+          qty: p.qty,
+          satuan: p.satuan || "Kg",
+          price: p.price,
+        })),
+      });
+    } catch (e) {
+      console.error("Sync to SPPG store error:", e);
+    }
+
+    // 4. Tutup modal & beri notifikasi toast
     setIsModalOpen2(false);
     setTargetOrderAction(null);
     triggerToast(
@@ -85,7 +110,15 @@ export default function OrderTable() {
     // 1. Update status order menjadi "Ditolak"
     store.rejectOrder(order.orderId);
 
-    // 2. Tutup modal & beri notifikasi toast
+    // 2. Sinkronkan status penolakan ke SPPG
+    try {
+      const { useSppgSystemStore } = require("@/stores/useSppgSystemStore");
+      useSppgSystemStore.getState().updateOrderStatus(order.orderId, "Ditolak");
+    } catch (e) {
+      console.error("Sync to SPPG store error:", e);
+    }
+
+    // 3. Tutup modal & beri notifikasi toast
     setIsModalOpen3(false);
     setTargetOrderAction(null);
     triggerToast(

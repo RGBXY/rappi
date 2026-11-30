@@ -69,6 +69,7 @@ export interface SppgReturnRecord {
   qty: number;
   satuan: string;
   reason: string;
+  status?: string;
   date: string;
 }
 
@@ -77,7 +78,7 @@ export interface SppgOrderItem {
   orderId: string;
   koperasi: string;
   date: string;
-  status: "Diproses" | "Diterima" | "Selesai";
+  status: "Diproses" | "Diterima" | "Selesai" | "Ditolak";
   totalAmount: number;
   products: {
     productId: string;
@@ -142,7 +143,10 @@ interface SppgSystemState {
   addBarangKeluar: (item: Omit<SppgBarangKeluarItem, "id">) => void;
   deleteBarangKeluar: (id: number) => void;
   addSppgReturn: (item: Omit<SppgReturnRecord, "id">) => void;
+  updateSppgReturnStatus: (orderId: string, productId: string, status: string) => void;
   addOrder: (item: Omit<SppgOrderItem, "id">) => void;
+  updateOrderStatus: (orderId: string, status: "Diproses" | "Diterima" | "Selesai" | "Ditolak") => void;
+  addIncomingInvoice: (inv: SppgInvoiceItem) => void;
   payInvoice: (invoiceId: string) => void;
 }
 
@@ -370,35 +374,54 @@ export const useSppgSystemStore = create<SppgSystemState>()(
       sppgReturnList: [
         {
           id: 1,
-          orderId: "ORD-SPPG-251026-01",
+          orderId: "ORD-251026-04",
           stockId: "STK-251026-01",
           productId: "PRD-251026-04",
           namaBarang: "Pisang Cavendish",
           pemasok: "Koperasi Budi Luhur",
-          qty: 5,
+          qty: 10,
           satuan: "Sisir",
           reason: "Terlalu Matang",
-          date: "29-10-2026",
+          status: "Olah Kembali",
+          date: "30-10-2026",
+        },
+        {
+          id: 2,
+          orderId: "ORD-251026-04",
+          stockId: "STK-251026-02",
+          productId: "PRD-251026-06",
+          namaBarang: "Telur Ayam Ras Segar",
+          pemasok: "Koperasi Budi Luhur",
+          qty: 5,
+          satuan: "Kg",
+          reason: "Cangkang Retak",
+          status: "Rusak",
+          date: "30-10-2026",
+        },
+        {
+          id: 3,
+          orderId: "ORD-251026-04",
+          stockId: "STK-251026-02",
+          productId: "PRD-251026-05",
+          namaBarang: "Jagung Manis",
+          pemasok: "Koperasi Budi Luhur",
+          qty: 15,
+          satuan: "Kg",
+          reason: "Kualitas Menurun",
+          status: "Pending",
+          date: "30-10-2026",
         },
       ],
 
       orders: [
         {
           id: 1,
-          orderId: "ORD-SPPG-251026-01",
+          orderId: "ORD-251026-04",
           koperasi: "Koperasi Budi Luhur",
           date: "25-10-2026",
           status: "Diterima",
-          totalAmount: 2450000,
+          totalAmount: 675000,
           products: [
-            {
-              stockId: "STK-251026-01",
-              productId: "PRD-251026-01",
-              name: "Beras Pandan Wangi",
-              qty: 150,
-              satuan: "Kg",
-              hargaSatuan: 14000,
-            },
             {
               stockId: "STK-251026-01",
               productId: "PRD-251026-04",
@@ -407,23 +430,91 @@ export const useSppgSystemStore = create<SppgSystemState>()(
               satuan: "Sisir",
               hargaSatuan: 7000,
             },
+            {
+              stockId: "STK-251026-02",
+              productId: "PRD-251026-05",
+              name: "Jagung Manis",
+              qty: 50,
+              satuan: "Kg",
+              hargaSatuan: 6500,
+            },
           ],
         },
         {
           id: 2,
-          orderId: "ORD-SPPG-281026-02",
+          orderId: "ORD-261026-04",
+          koperasi: "Koperasi Budi Luhur",
+          date: "26-10-2026",
+          status: "Diterima",
+          totalAmount: 950000,
+          products: [
+            {
+              stockId: "STK-251026-01",
+              productId: "PRD-251026-01",
+              name: "Beras Pandan Wangi",
+              qty: 50,
+              satuan: "Kg",
+              hargaSatuan: 14000,
+            },
+            {
+              stockId: "STK-251026-03",
+              productId: "PRD-251026-07",
+              name: "Singkong",
+              qty: 50,
+              satuan: "Kg",
+              hargaSatuan: 5000,
+            },
+          ],
+        },
+        {
+          id: 3,
+          orderId: "ORD-281026-01",
           koperasi: "Koperasi Budi Luhur",
           date: "28-10-2026",
           status: "Diproses",
-          totalAmount: 1680000,
+          totalAmount: 1960000,
           products: [
             {
               stockId: "STK-251026-02",
               productId: "PRD-251026-06",
               name: "Telur Ayam Ras Segar",
-              qty: 60,
+              qty: 40,
               satuan: "Kg",
               hargaSatuan: 28000,
+            },
+            {
+              stockId: "STK-251026-01",
+              productId: "PRD-251026-01",
+              name: "Beras Pandan Wangi",
+              qty: 60,
+              satuan: "Kg",
+              hargaSatuan: 14000,
+            },
+          ],
+        },
+        {
+          id: 4,
+          orderId: "ORD-301026-02",
+          koperasi: "Koperasi Budi Luhur",
+          date: "30-10-2026",
+          status: "Diproses",
+          totalAmount: 510000,
+          products: [
+            {
+              stockId: "STK-251026-01",
+              productId: "PRD-251026-04",
+              name: "Pisang Cavendish",
+              qty: 45,
+              satuan: "Sisir",
+              hargaSatuan: 7000,
+            },
+            {
+              stockId: "STK-251026-02",
+              productId: "PRD-251026-05",
+              name: "Jagung Manis",
+              qty: 30,
+              satuan: "Kg",
+              hargaSatuan: 6500,
             },
           ],
         },
@@ -432,21 +523,13 @@ export const useSppgSystemStore = create<SppgSystemState>()(
       invoices: [
         {
           id: 1,
-          invoiceId: "INV-SPPG-251026-01",
-          orderId: "ORD-SPPG-251026-01",
+          invoiceId: "INV-251026-04",
+          orderId: "ORD-251026-04",
           koperasi: "Koperasi Budi Luhur",
           date: "25-10-2026",
           status: "Lunas",
-          totalAmount: 2450000,
+          totalAmount: 675000,
           products: [
-            {
-              stockId: "STK-251026-01",
-              productId: "PRD-251026-01",
-              name: "Beras Pandan Wangi",
-              qty: 150,
-              satuan: "Kg",
-              price: 14000,
-            },
             {
               stockId: "STK-251026-01",
               productId: "PRD-251026-04",
@@ -455,24 +538,40 @@ export const useSppgSystemStore = create<SppgSystemState>()(
               satuan: "Sisir",
               price: 7000,
             },
+            {
+              stockId: "STK-251026-02",
+              productId: "PRD-251026-05",
+              name: "Jagung Manis",
+              qty: 50,
+              satuan: "Kg",
+              price: 6500,
+            },
           ],
         },
         {
           id: 2,
-          invoiceId: "INV-SPPG-281026-02",
-          orderId: "ORD-SPPG-281026-02",
+          invoiceId: "INV-261026-04",
+          orderId: "ORD-261026-04",
           koperasi: "Koperasi Budi Luhur",
-          date: "28-10-2026",
+          date: "26-10-2026",
           status: "Belum Dibayar",
-          totalAmount: 1680000,
+          totalAmount: 950000,
           products: [
             {
-              stockId: "STK-251026-02",
-              productId: "PRD-251026-06",
-              name: "Telur Ayam Ras Segar",
-              qty: 60,
+              stockId: "STK-251026-01",
+              productId: "PRD-251026-01",
+              name: "Beras Pandan Wangi",
+              qty: 50,
               satuan: "Kg",
-              price: 28000,
+              price: 14000,
+            },
+            {
+              stockId: "STK-251026-03",
+              productId: "PRD-251026-07",
+              name: "Singkong",
+              qty: 50,
+              satuan: "Kg",
+              price: 5000,
             },
           ],
         },
@@ -481,26 +580,26 @@ export const useSppgSystemStore = create<SppgSystemState>()(
       receipts: [
         {
           id: 1,
-          receiptId: "RCP-SPPG-251026-01",
-          invoiceId: "INV-SPPG-251026-01",
-          orderId: "ORD-SPPG-251026-01",
+          receiptId: "RCP-251026-01",
+          invoiceId: "INV-251026-04",
+          orderId: "ORD-251026-04",
           koperasi: "Koperasi Budi Luhur",
-          paidAt: "25-10-2026 15:40",
-          totalAmount: 2450000,
+          paidAt: "25-10-2026 14:30",
+          totalAmount: 675000,
           products: [
-            {
-              productId: "PRD-251026-01",
-              name: "Beras Pandan Wangi",
-              qty: 150,
-              satuan: "Kg",
-              price: 14000,
-            },
             {
               productId: "PRD-251026-04",
               name: "Pisang Cavendish",
               qty: 50,
               satuan: "Sisir",
               price: 7000,
+            },
+            {
+              productId: "PRD-251026-05",
+              name: "Jagung Manis",
+              qty: 50,
+              satuan: "Kg",
+              price: 6500,
             },
           ],
         },
@@ -553,34 +652,61 @@ export const useSppgSystemStore = create<SppgSystemState>()(
           ],
         })),
 
+      updateSppgReturnStatus: (orderId, productId, status) =>
+        set((state) => ({
+          sppgReturnList: state.sppgReturnList.map((r) =>
+            r.orderId === orderId && r.productId === productId
+              ? { ...r, status }
+              : r
+          ),
+        })),
+
       addOrder: (item) =>
         set((state) => {
           const newOrder: SppgOrderItem = {
             ...item,
             id: Date.now(),
           };
-          const newInvoice: SppgInvoiceItem = {
-            id: Date.now() + 1,
-            invoiceId: `INV-SPPG-${Date.now().toString().slice(-6)}`,
-            orderId: newOrder.orderId,
-            koperasi: newOrder.koperasi,
-            date: newOrder.date,
-            status: "Belum Dibayar",
-            totalAmount: newOrder.totalAmount,
-            products: newOrder.products.map((p) => ({
-              productId: p.productId,
-              stockId: p.stockId || "STK-251026-01",
-              name: p.name,
-              qty: p.qty,
-              satuan: p.satuan,
-              price: p.hargaSatuan,
-            })),
-          };
+
+          // Sinkronkan ke useOrderStore Koperasi secara otomatis
+          try {
+            const { useOrderStore } = require("./useOrderStore");
+            useOrderStore.getState().addIncomingOrder({
+              id: newOrder.id,
+              orderId: newOrder.orderId,
+              sppg: "SPPG Kulon Progo Galur Pandowan",
+              date: newOrder.date,
+              status: "Menunggu Konfirmasi",
+              products: newOrder.products.map((p) => ({
+                productId: p.productId,
+                stockId: p.stockId || "STK-251026-01",
+                name: p.name,
+                qty: p.qty,
+                satuan: p.satuan,
+                date: newOrder.date,
+                hargaSatuan: p.hargaSatuan,
+              })),
+            });
+          } catch (err) {
+            console.error("Sync to useOrderStore error:", err);
+          }
+
           return {
             orders: [newOrder, ...state.orders],
-            invoices: [newInvoice, ...state.invoices],
           };
         }),
+
+      updateOrderStatus: (orderId, status) =>
+        set((state) => ({
+          orders: state.orders.map((o) =>
+            o.orderId === orderId ? { ...o, status } : o
+          ),
+        })),
+
+      addIncomingInvoice: (inv) =>
+        set((state) => ({
+          invoices: [inv, ...state.invoices.filter((i) => i.invoiceId !== inv.invoiceId)],
+        })),
 
       payInvoice: (invoiceId) =>
         set((state) => {
@@ -595,7 +721,7 @@ export const useSppgSystemStore = create<SppgSystemState>()(
 
           const newReceipt: SppgReceiptItem = {
             id: Date.now(),
-            receiptId: `RCP-SPPG-${Date.now().toString().slice(-6)}`,
+            receiptId: `RCP-${Date.now().toString().slice(-6)}`,
             invoiceId: inv.invoiceId,
             orderId: inv.orderId,
             koperasi: inv.koperasi,
@@ -603,6 +729,32 @@ export const useSppgSystemStore = create<SppgSystemState>()(
             totalAmount: inv.totalAmount,
             products: inv.products,
           };
+
+          // Sinkronkan pelunasan & kwitansi ke Koperasi
+          try {
+            const { useInvoiceStore } = require("./useInvoiceStore");
+            const { useReceiptStore } = require("./useReceiptStore");
+            useInvoiceStore.getState().markAsPaid(inv.invoiceId);
+            useReceiptStore.getState().addReceipt({
+              id: newReceipt.id,
+              receiptId: newReceipt.receiptId,
+              invoiceId: newReceipt.invoiceId,
+              orderId: newReceipt.orderId,
+              sppg: "SPPG Kulon Progo Galur Pandowan",
+              koperasi: newReceipt.koperasi,
+              paidAt: newReceipt.paidAt,
+              totalAmount: newReceipt.totalAmount,
+              products: newReceipt.products.map((p) => ({
+                productId: p.productId,
+                name: p.name,
+                qty: p.qty,
+                satuan: p.satuan,
+                price: p.price,
+              })),
+            });
+          } catch (err) {
+            console.error("Sync payInvoice error:", err);
+          }
 
           return {
             invoices: state.invoices.map((i) =>

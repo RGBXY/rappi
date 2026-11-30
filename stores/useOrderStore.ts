@@ -25,6 +25,7 @@ export interface OrderItem {
 // 3. Interface State & Actions Store
 interface OrderState {
   order: OrderItem[];
+  addIncomingOrder: (order: OrderItem) => void;
   acceptOrder: (orderId: string) => void;
   rejectOrder: (orderId: string) => void;
   updateOrderStatus: (
@@ -146,6 +147,10 @@ export const useOrderStore = create<OrderState>()(
           ],
         },
       ],
+      addIncomingOrder: (newOrder) =>
+        set((state) => ({
+          order: [newOrder, ...state.order.filter((o) => o.orderId !== newOrder.orderId)],
+        })),
       acceptOrder: (orderId) =>
         set((state) => ({
           order: state.order.map((o) =>

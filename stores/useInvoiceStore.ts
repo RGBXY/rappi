@@ -19,6 +19,7 @@ export interface InvoiceItem {
   orderId: string;
   sppg?: string;
   date: string;
+  status: "Belum Dibayar" | "Lunas";
   totalAmount: number;
   products: InvoiceProduct[];
 }
@@ -27,6 +28,7 @@ export interface InvoiceItem {
 interface InvoiceStore {
   invoice: InvoiceItem[];
   addInvoice: (item: InvoiceItem) => void;
+  markAsPaid: (invoiceId: string) => void;
   createInvoiceFromOrder: (order: any) => InvoiceItem;
 }
 
@@ -40,6 +42,7 @@ export const useInvoiceStore = create<InvoiceStore>()(
           orderId: "ORD-251026-04",
           sppg: "SPPG Kulon Progo Galur Pandowan",
           date: "25-10-2026",
+          status: "Lunas",
           totalAmount: 675000,
           products: [
             {
@@ -66,8 +69,9 @@ export const useInvoiceStore = create<InvoiceStore>()(
           id: 2,
           invoiceId: "INV-261026-04",
           orderId: "ORD-261026-04",
-          sppg: "SPPG Bantul Sewon",
+          sppg: "SPPG Kulon Progo Nanggulan Donomulyo",
           date: "26-10-2026",
+          status: "Belum Dibayar",
           totalAmount: 950000,
           products: [
             {
@@ -95,6 +99,12 @@ export const useInvoiceStore = create<InvoiceStore>()(
         set((state) => ({
           invoice: [item, ...state.invoice.filter((inv) => inv.orderId !== item.orderId)],
         })),
+      markAsPaid: (invoiceId) =>
+        set((state) => ({
+          invoice: state.invoice.map((inv) =>
+            inv.invoiceId === invoiceId ? { ...inv, status: "Lunas" } : inv
+          ),
+        })),
       createInvoiceFromOrder: (order) => {
         const today = new Date();
         const day = String(today.getDate()).padStart(2, "0");
@@ -118,6 +128,7 @@ export const useInvoiceStore = create<InvoiceStore>()(
           orderId: order.orderId,
           sppg: order.sppg || "SPPG",
           date: dateFormatted,
+          status: "Belum Dibayar",
           totalAmount,
           products: order.products.map((p: any) => ({
             productId: p.productId,

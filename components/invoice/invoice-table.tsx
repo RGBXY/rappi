@@ -39,6 +39,7 @@ export default function InvoiceTable() {
                 <th className="py-3.5 px-4">ID Pesanan</th>
                 <th className="py-3.5 px-4">Tujuan / SPPG</th>
                 <th className="py-3.5 px-4">Tanggal Faktur</th>
+                <th className="py-3.5 px-4 text-center">Status</th>
                 <th className="py-3.5 px-4 text-right">Total Tagihan</th>
                 <th className="py-3.5 px-4 text-center">Aksi</th>
               </tr>
@@ -50,6 +51,17 @@ export default function InvoiceTable() {
                   <td className="py-3 px-4 text-gray-500 text-xs">{row.orderId}</td>
                   <td className="py-3 px-4 text-gray-700 font-medium">{row.sppg ?? "-"}</td>
                   <td className="py-3 px-4 text-gray-500 text-xs">{row.date}</td>
+                  <td className="py-3 px-4 text-center">
+                    <span
+                      className={`px-2.5 py-1 rounded-md text-xs font-semibold border ${
+                        row.status === "Lunas"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : "bg-amber-50 text-amber-700 border-amber-200"
+                      }`}
+                    >
+                      {row.status || "Belum Dibayar"}
+                    </span>
+                  </td>
                   <td className="py-3 px-4 font-bold text-gray-900 text-right">
                     Rp {row.totalAmount.toLocaleString("id-ID")}
                   </td>

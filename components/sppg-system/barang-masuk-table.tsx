@@ -16,6 +16,7 @@ import {
   Building,
 } from "lucide-react";
 import Image from "next/image";
+import TabNavigation, { TabItem } from "../ui/tab";
 
 interface DraftProductItem {
   productId: string;
@@ -32,6 +33,7 @@ interface DraftProductItem {
 
 export default function BarangMasukTable() {
   const store = useSppgSystemStore();
+  const [currentTab, setCurrentTab] = useState<string>("Barang Masuk");
 
   // Modal 1: Modal Scan Barcode Barang Masuk (dengan pilihan Order Lunas & Retur/Diterima)
   const [isScanModalOpen, setIsScanModalOpen] = useState(false);
@@ -363,70 +365,160 @@ export default function BarangMasukTable() {
         </div>
       </div>
 
-      {/* Tabel Data Barang Masuk */}
+      {/* Navigasi Tab: Barang Masuk & Barang Retur */}
+      <div className="flex flex-col lg:flex-row md:items-start lg:items-center justify-between gap-4">
+        <TabNavigation
+          tabs={[
+            { label: "Barang Masuk", badge: store.barangMasukList.length },
+            {
+              label: "Barang Retur",
+              badge: store.sppgReturnList.length > 0 ? store.sppgReturnList.length : undefined,
+            },
+          ]}
+          activeTab={currentTab}
+          onChange={(tab) => setCurrentTab(tab)}
+        />
+      </div>
+
+      {/* Tabel Data Barang Masuk / Barang Retur */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr className="border-b border-gray-100 bg-gray-50/50 text-gray-500 font-medium text-xs">
-                <th className="py-3.5 px-4">No. Penerimaan</th>
-                <th className="py-3.5 px-4">ID Stok</th>
-                <th className="py-3.5 px-4">ID Produk</th>
-                <th className="py-3.5 px-4">Nama Barang</th>
-                <th className="py-3.5 px-4">Pemasok / Koperasi</th>
-                <th className="py-3.5 px-4 text-center">Jumlah Masuk</th>
-                <th className="py-3.5 px-4">Tanggal Masuk</th>
-                <th className="py-3.5 px-4">Petugas QC</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100 text-gray-700">
-              {store.barangMasukList.length > 0 ? (
-                store.barangMasukList.map((row) => (
-                  <tr
-                    key={row.id}
-                    className="hover:bg-gray-50/60 transition-colors"
-                  >
-                    <td className="py-3 px-4 font-semibold text-gray-900">
-                      {row.kodeMasuk}
-                    </td>
-                    <td className="py-3 px-4 font-mono font-semibold text-xs text-emerald-800">
-                      {row.stockId || "STK-251026-01"}
-                    </td>
-                    <td className="py-3 px-4 text-gray-500 text-xs">
-                      {row.productId}
-                    </td>
-                    <td className="py-3 px-4 font-medium text-gray-900">
-                      {row.namaBarang}
-                    </td>
-                    <td className="py-3 px-4 text-gray-700">{row.pemasok}</td>
-                    <td className="py-3 px-4 text-center">
-                      <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                        +{row.qty} {row.satuan}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-1.5 text-gray-900 font-medium text-xs">
-                        <Calendar className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        <span>{row.date}</span>
-                      </div>
-                    </td>
-                    <td className="py-3 px-4 text-gray-600 text-xs">
-                      {row.petugas}
+          {currentTab === "Barang Masuk" ? (
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-gray-100 bg-gray-50/50 text-gray-500 font-medium text-xs">
+                  <th className="py-3.5 px-4">No. Penerimaan</th>
+                  <th className="py-3.5 px-4">ID Stok</th>
+                  <th className="py-3.5 px-4">ID Produk</th>
+                  <th className="py-3.5 px-4">Nama Barang</th>
+                  <th className="py-3.5 px-4">Pemasok / Koperasi</th>
+                  <th className="py-3.5 px-4 text-center">Jumlah Masuk</th>
+                  <th className="py-3.5 px-4">Tanggal Masuk</th>
+                  <th className="py-3.5 px-4">Petugas QC</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100 text-gray-700">
+                {store.barangMasukList.length > 0 ? (
+                  store.barangMasukList.map((row) => (
+                    <tr
+                      key={row.id}
+                      className="hover:bg-gray-50/60 transition-colors"
+                    >
+                      <td className="py-3 px-4 font-semibold text-gray-900">
+                        {row.kodeMasuk}
+                      </td>
+                      <td className="py-3 px-4 font-mono font-semibold text-xs text-emerald-800">
+                        {row.stockId || "STK-251026-01"}
+                      </td>
+                      <td className="py-3 px-4 text-gray-500 text-xs">
+                        {row.productId}
+                      </td>
+                      <td className="py-3 px-4 font-medium text-gray-900">
+                        {row.namaBarang}
+                      </td>
+                      <td className="py-3 px-4 text-gray-700">{row.pemasok}</td>
+                      <td className="py-3 px-4 text-center">
+                        <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          +{row.qty} {row.satuan}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-1.5 text-gray-900 font-medium text-xs">
+                          <Calendar className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <span>{row.date}</span>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-gray-600 text-xs">
+                        {row.petugas}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td
+                      colSpan={8}
+                      className="py-12 text-center text-gray-400 font-normal"
+                    >
+                      Belum ada data barang masuk.
                     </td>
                   </tr>
-                ))
-              ) : (
-                <tr>
-                  <td
-                    colSpan={8}
-                    className="py-12 text-center text-gray-400 font-normal"
-                  >
-                    Belum ada data barang masuk.
-                  </td>
+                )}
+              </tbody>
+            </table>
+          ) : (
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="border-b border-gray-100 bg-gray-50/50 text-gray-500 font-medium text-xs">
+                  <th className="py-3.5 px-4">ID Stok</th>
+                  <th className="py-3.5 px-4">Ref. Pesanan</th>
+                  <th className="py-3.5 px-4">ID Produk</th>
+                  <th className="py-3.5 px-4">Nama Komoditas</th>
+                  <th className="py-3.5 px-4">Koperasi Penerima</th>
+                  <th className="py-3.5 px-4 text-center">Jumlah Retur</th>
+                  <th className="py-3.5 px-4">Alasan Retur</th>
+                  <th className="py-3.5 px-4 text-center">Status</th>
+                  <th className="py-3.5 px-4">Tanggal Retur</th>
                 </tr>
-              )}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-gray-100 text-gray-700">
+                {store.sppgReturnList.length > 0 ? (
+                  store.sppgReturnList.map((row) => (
+                    <tr
+                      key={row.id}
+                      className="hover:bg-gray-50/60 transition-colors"
+                    >
+                      <td className="py-3 px-4 font-mono font-semibold text-xs text-gray-900">
+                        {row.stockId || "STK-251026-01"}
+                      </td>
+                      <td className="py-3 px-4 text-gray-600 text-xs font-mono">
+                        {row.orderId}
+                      </td>
+                      <td className="py-3 px-4 text-gray-500 text-xs">
+                        {row.productId}
+                      </td>
+                      <td className="py-3 px-4 font-medium text-gray-900">
+                        {row.namaBarang}
+                      </td>
+                      <td className="py-3 px-4 text-gray-700">{row.pemasok}</td>
+                      <td className="py-3 px-4 text-center">
+                        <span className="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                          {row.qty} {row.satuan}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-gray-600 text-xs">
+                        {row.reason}
+                      </td>
+                      <td className="py-3 px-4 text-center">
+                        <span
+                          className={`px-2.5 py-1 rounded-md text-xs font-semibold border ${
+                            row.status?.toLowerCase() === "olah kembali"
+                              ? "bg-blue-50 text-blue-700 border-blue-200"
+                              : row.status?.toLowerCase() === "rusak"
+                              ? "bg-rose-50 text-rose-700 border-rose-200"
+                              : "bg-amber-50 text-amber-700 border-amber-200"
+                          }`}
+                        >
+                          {row.status || "Pending"}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-gray-500 text-xs">
+                        {row.date}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td
+                      colSpan={9}
+                      className="py-12 text-center text-gray-400 font-normal"
+                    >
+                      Belum ada data barang yang diretur ke Koperasi.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
 
