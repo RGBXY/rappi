@@ -26,6 +26,8 @@ export interface InvoiceItem {
 // 3. Interface State & Actions Store
 interface InvoiceStore {
   invoice: InvoiceItem[];
+  addInvoice: (item: InvoiceItem) => void;
+  createInvoiceFromOrder: (order: any) => InvoiceItem;
 }
 
 export const useInvoiceStore = create<InvoiceStore>()(
@@ -89,6 +91,51 @@ export const useInvoiceStore = create<InvoiceStore>()(
           ],
         },
       ],
+      addInvoice: (item) =>
+        set((state) => ({
+          invoice: [item, ...state.invoice.filter((inv) => inv.orderId !== item.orderId)],
+        })),
+      createInvoiceFromOrder: (order) => {
+        const today = new Date();
+        const day = String(today.getDate()).padStart(2, "0");
+        const month = String(today.getMonth() + 1).padStart(2, "0");
+        const year = today.getFullYear();
+        const dateFormatted = `${day}-${month}-${year}`;
+
+        const totalAmount = order.products.reduce(
+          (sum: number, p: any) =>
+            sum + (Number(p.qty) || 0) * (Number(p.hargaSatuan) || Number(p.price) || 0),
+          0
+        );
+
+        const invoiceId = order.orderId
+          ? order.orderId.replace(/^ORD-/, "INV-")
+          : `INV-${day}${month}${String(year).slice(-2)}-${Date.now().toString().slice(-2)}`;
+
+        const newInvoice: InvoiceItem = {
+          id: Date.now(),
+          invoiceId,
+          orderId: order.orderId,
+          sppg: order.sppg || "SPPG",
+          date: dateFormatted,
+          totalAmount,
+          products: order.products.map((p: any) => ({
+            productId: p.productId,
+            stockId: p.stockId || "STK-251026-01",
+            name: p.name,
+            qty: Number(p.qty) || 0,
+            satuan: p.satuan || "Kg",
+            price: Number(p.hargaSatuan) || Number(p.price) || 0,
+            date: p.date || dateFormatted,
+          })),
+        };
+
+        set((state) => ({
+          invoice: [newInvoice, ...state.invoice.filter((inv) => inv.orderId !== newInvoice.orderId)],
+        }));
+
+        return newInvoice;
+      },
     }),
     {
       name: "invoice-storage",

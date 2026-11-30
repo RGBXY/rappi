@@ -1,16 +1,21 @@
 "use client";
 
 import React, { useState } from "react";
-import { X, CheckCircle2, Eye, Check } from "lucide-react";
+import Link from "next/link";
+import { X, CheckCircle2, Eye, Check, FileText } from "lucide-react";
+import TabNavigation, { TabItem } from "../ui/tab";
 import { useOrderStore, OrderItem } from "@/stores/useOrderStore";
+import { useInvoiceStore } from "@/stores/useInvoiceStore";
 
 export default function OrderTable() {
   const store = useOrderStore();
+  const invoiceStore = useInvoiceStore();
 
+  const [currentTab, setCurrentTab] = useState<string>("Pesanan Masuk");
   const [selectedOrder, setSelectedOrder] = useState<OrderItem | null>(null);
   const [targetOrderAction, setTargetOrderAction] = useState<OrderItem | null>(null);
-  const [isModalOpen2, setIsModalOpen2] = useState<boolean>(false);
-  const [isModalOpen3, setIsModalOpen3] = useState<boolean>(false);
+  const [isModalOpen2, setIsModalOpen2] = useState<boolean>(false); // Modal Terima
+  const [isModalOpen3, setIsModalOpen3] = useState<boolean>(false); // Modal Tolak
 
   const [showToast, setShowToast] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string>("Data berhasil disimpan!");
@@ -25,6 +30,69 @@ export default function OrderTable() {
     return order.products.reduce((acc, p) => acc + p.qty * p.hargaSatuan, 0);
   };
 
+  const getStatusBadge = (status?: string) => {
+    switch (status) {
+      case "Diterima":
+        return "bg-emerald-50 text-emerald-700 border-emerald-200";
+      case "Ditolak":
+        return "bg-rose-50 text-rose-700 border-rose-200";
+      case "Menunggu Konfirmasi":
+      default:
+        return "bg-amber-50 text-amber-700 border-amber-200";
+    }
+  };
+
+  // 1. Pesanan Masuk: yang belum diproses (status Menunggu Konfirmasi atau undefined)
+  const incomingOrders = store.order.filter(
+    (o) => !o.status || o.status === "Menunggu Konfirmasi"
+  );
+
+  // 2. Riwayat Pesanan: yang telah diterima atau ditolak
+  const historyOrders = store.order.filter(
+    (o) => o.status === "Diterima" || o.status === "Ditolak"
+  );
+
+  const orderTabs: TabItem[] = [
+    {
+      label: "Pesanan Masuk",
+      badge: incomingOrders.length > 0 ? incomingOrders.length : undefined,
+    },
+    {
+      label: "Riwayat Pesanan",
+    },
+  ];
+
+  const displayOrders = currentTab === "Pesanan Masuk" ? incomingOrders : historyOrders;
+
+  // Aksi Konfirmasi Terima Pesanan
+  const handleAcceptOrder = (order: OrderItem) => {
+    // 1. Update status order menjadi "Diterima"
+    store.acceptOrder(order.orderId);
+
+    // 2. Langsung buat data invoice otomatis di useInvoiceStore
+    const newInvoice = invoiceStore.createInvoiceFromOrder(order);
+
+    // 3. Tutup modal & beri notifikasi toast
+    setIsModalOpen2(false);
+    setTargetOrderAction(null);
+    triggerToast(
+      `Pesanan ${order.orderId} berhasil diterima! Faktur ${newInvoice.invoiceId} otomatis dibuat dan pesanan masuk ke Riwayat Pesanan.`
+    );
+  };
+
+  // Aksi Konfirmasi Tolak Pesanan
+  const handleRejectOrder = (order: OrderItem) => {
+    // 1. Update status order menjadi "Ditolak"
+    store.rejectOrder(order.orderId);
+
+    // 2. Tutup modal & beri notifikasi toast
+    setIsModalOpen3(false);
+    setTargetOrderAction(null);
+    triggerToast(
+      `Pesanan ${order.orderId} telah ditolak dan status tercatat "Ditolak" di Riwayat Pesanan.`
+    );
+  };
+
   return (
     <div className="space-y-6 mx-auto">
       {/* Header Halaman */}
@@ -32,9 +100,18 @@ export default function OrderTable() {
         <div>
           <h1 className="text-2xl font-semibold text-gray-900">Data Pesanan</h1>
           <p className="text-sm text-gray-500 mt-1">
-            Daftar pesanan masuk dari SPPG, rincian produk komoditas, dan penetapan harga.
+            Kelola pesanan masuk dari SPPG, persetujuan pasokan, dan riwayat pesanan yang telah diproses.
           </p>
         </div>
+      </div>
+
+      {/* Navigasi Tab: Pesanan Masuk & Riwayat Pesanan */}
+      <div className="flex flex-col lg:flex-row md:items-start lg:items-center justify-between gap-4">
+        <TabNavigation
+          tabs={orderTabs}
+          activeTab={currentTab}
+          onChange={(tab) => setCurrentTab(tab)}
+        />
       </div>
 
       {/* Tabel Data Pesanan */}
@@ -47,58 +124,101 @@ export default function OrderTable() {
                 <th className="py-3.5 px-4">Tujuan / SPPG</th>
                 <th className="py-3.5 px-4">Tanggal Pesanan</th>
                 <th className="py-3.5 px-4">Total Pesanan</th>
+                <th className="py-3.5 px-4 text-center">Status</th>
                 <th className="py-3.5 px-4 text-center">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 text-gray-700">
-              {store.order.map((row) => (
-                <tr key={row.id} className="hover:bg-gray-50/60 transition-colors">
-                  <td className="py-3 px-4 font-semibold text-gray-900">{row.orderId}</td>
-                  <td className="py-3 px-4">
-                    <span className="text-gray-800 font-medium">{row.sppg}</span>
-                  </td>
-                  <td className="py-3 px-4 text-gray-500 text-xs">{row.date}</td>
-                  <td className="py-3 px-4 font-bold text-gray-900">
-                    Rp {calculateOrderTotal(row).toLocaleString("id-ID")}
-                  </td>
-                  <td className="py-3 px-4 text-center">
-                    <div className="inline-flex items-center gap-1.5 font-semibold">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedOrder(row)}
-                        className="px-3 py-1.5 flex items-center gap-1.5 rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 text-xs transition-colors cursor-pointer"
+              {displayOrders.length > 0 ? (
+                displayOrders.map((row) => (
+                  <tr key={row.id} className="hover:bg-gray-50/60 transition-colors">
+                    <td className="py-3 px-4 font-semibold text-gray-900 font-mono text-xs">
+                      {row.orderId}
+                    </td>
+                    <td className="py-3 px-4">
+                      <span className="text-gray-800 font-medium">{row.sppg}</span>
+                    </td>
+                    <td className="py-3 px-4 text-gray-500 text-xs">{row.date}</td>
+                    <td className="py-3 px-4 font-bold text-gray-900">
+                      Rp {calculateOrderTotal(row).toLocaleString("id-ID")}
+                    </td>
+                    <td className="py-3 px-4 text-center">
+                      <span
+                        className={`px-2.5 py-1 rounded-md text-xs font-semibold border ${getStatusBadge(
+                          row.status
+                        )}`}
                       >
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>Detail</span>
-                      </button>
+                        {row.status || "Menunggu Konfirmasi"}
+                      </span>
+                    </td>
+                    <td className="py-3 px-4 text-center">
+                      <div className="inline-flex items-center gap-1.5 font-semibold">
+                        {/* Tombol Detail */}
+                        <button
+                          type="button"
+                          onClick={() => setSelectedOrder(row)}
+                          className="px-3 py-1.5 flex items-center gap-1.5 rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 text-xs transition-colors cursor-pointer"
+                          title="Lihat Rincian Produk"
+                        >
+                          <Eye className="w-3.5 h-3.5" />
+                          <span>Detail</span>
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setTargetOrderAction(row);
-                          setIsModalOpen3(true);
-                        }}
-                        className="px-3 py-1.5 flex items-center gap-1.5 rounded-lg text-rose-600 bg-rose-50 hover:bg-rose-100 text-xs transition-colors cursor-pointer"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                        <span>Tolak</span>
-                      </button>
+                        {/* Aksi khusus pada tab Pesanan Masuk: Tolak & Terima */}
+                        {currentTab === "Pesanan Masuk" && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setTargetOrderAction(row);
+                                setIsModalOpen3(true);
+                              }}
+                              className="px-3 py-1.5 flex items-center gap-1.5 rounded-lg text-rose-600 bg-rose-50 hover:bg-rose-100 text-xs transition-colors cursor-pointer"
+                              title="Tolak Pesanan"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                              <span>Tolak</span>
+                            </button>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setTargetOrderAction(row);
-                          setIsModalOpen2(true);
-                        }}
-                        className="px-3 py-1.5 flex items-center gap-1.5 rounded-lg text-emerald-600 bg-emerald-50 hover:bg-emerald-100 text-xs transition-colors cursor-pointer"
-                      >
-                        <Check className="w-3.5 h-3.5" />
-                        <span>Terima</span>
-                      </button>
-                    </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setTargetOrderAction(row);
+                                setIsModalOpen2(true);
+                              }}
+                              className="px-3 py-1.5 flex items-center gap-1.5 rounded-lg text-emerald-600 bg-emerald-50 hover:bg-emerald-100 text-xs transition-colors cursor-pointer"
+                              title="Terima Pesanan & Terbitkan Faktur"
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                              <span>Terima</span>
+                            </button>
+                          </>
+                        )}
+
+                        {/* Aksi khusus pada tab Riwayat Pesanan: Shortcut Faktur jika Diterima */}
+                        {currentTab === "Riwayat Pesanan" && row.status === "Diterima" && (
+                          <Link
+                            href="/invoice"
+                            className="px-3 py-1.5 flex items-center gap-1.5 rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 text-xs transition-colors cursor-pointer"
+                            title="Buka Faktur Terbitan"
+                          >
+                            <FileText className="w-3.5 h-3.5" />
+                            <span>Faktur</span>
+                          </Link>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : (
+                <tr>
+                  <td colSpan={6} className="py-12 text-center text-gray-400 font-normal">
+                    {currentTab === "Pesanan Masuk"
+                      ? "Tidak ada pesanan masuk yang menunggu konfirmasi saat ini."
+                      : "Belum ada riwayat pesanan yang telah diproses."}
                   </td>
                 </tr>
-              ))}
+              )}
             </tbody>
           </table>
         </div>
@@ -110,9 +230,18 @@ export default function OrderTable() {
           <div className="relative w-full max-w-4xl p-6 bg-white rounded-2xl shadow-xl transition-all">
             <div className="flex items-center justify-between pb-4 border-b border-gray-100">
               <div>
-                <h3 className="text-base font-semibold text-gray-900">
-                  Rincian Pesanan - {selectedOrder.orderId}
-                </h3>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-base font-semibold text-gray-900">
+                    Rincian Pesanan - {selectedOrder.orderId}
+                  </h3>
+                  <span
+                    className={`px-2 py-0.5 rounded text-xs font-semibold border ${getStatusBadge(
+                      selectedOrder.status
+                    )}`}
+                  >
+                    {selectedOrder.status || "Menunggu Konfirmasi"}
+                  </span>
+                </div>
                 <p className="text-xs text-gray-500 mt-0.5">
                   Pemesan: {selectedOrder.sppg} ({selectedOrder.date})
                 </p>
@@ -145,7 +274,9 @@ export default function OrderTable() {
                       <td className="py-2.5 px-3 font-semibold text-gray-900 text-xs font-mono">
                         {row.stockId || "STK-251026-01"}
                       </td>
-                      <td className="py-2.5 px-3 font-semibold text-gray-900 text-xs">{row.productId}</td>
+                      <td className="py-2.5 px-3 font-semibold text-gray-900 text-xs font-mono">
+                        {row.productId}
+                      </td>
                       <td className="py-2.5 px-3 font-medium text-gray-900">{row.name}</td>
                       <td className="py-2.5 px-3 text-right">
                         Rp {row.hargaSatuan.toLocaleString("id-ID")} /{row.satuan || "Kg"}
@@ -170,13 +301,24 @@ export default function OrderTable() {
                   Rp {calculateOrderTotal(selectedOrder).toLocaleString("id-ID")}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => setSelectedOrder(null)}
-                className="px-4 py-2 text-xs font-semibold rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors cursor-pointer"
-              >
-                Tutup
-              </button>
+              <div className="flex items-center gap-2">
+                {selectedOrder.status === "Diterima" && (
+                  <Link
+                    href="/invoice"
+                    className="px-4 py-2 text-xs font-semibold rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white transition-colors flex items-center gap-1.5"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>Lihat Faktur Terkait</span>
+                  </Link>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setSelectedOrder(null)}
+                  className="px-4 py-2 text-xs font-semibold rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 transition-colors cursor-pointer"
+                >
+                  Tutup
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -202,11 +344,19 @@ export default function OrderTable() {
               </button>
             </div>
 
-            <div className="py-4">
+            <div className="py-4 space-y-2">
               <p className="text-sm text-gray-600">
                 Apakah Anda yakin ingin menerima pesanan{" "}
-                <span className="font-semibold text-gray-900">{targetOrderAction.orderId}</span>? Stok produk akan otomatis dialokasikan untuk pemenuhan.
+                <span className="font-bold text-gray-900">{targetOrderAction.orderId}</span> dari{" "}
+                <span className="font-semibold text-gray-900">{targetOrderAction.sppg}</span>?
               </p>
+              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800">
+                <p className="font-semibold">Otomasi Sistem:</p>
+                <ul className="list-disc list-inside mt-1 space-y-0.5 text-[11px] text-emerald-700">
+                  <li>Data Faktur (Invoice) penagihan akan langsung dibuat secara otomatis.</li>
+                  <li>Status pesanan diubah menjadi <strong>Diterima</strong> dan dipindahkan ke <strong>Riwayat Pesanan</strong>.</li>
+                </ul>
+              </div>
             </div>
 
             <div className="flex justify-end gap-2 pt-4 border-t border-gray-100">
@@ -222,14 +372,10 @@ export default function OrderTable() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setIsModalOpen2(false);
-                  triggerToast(`Pesanan ${targetOrderAction.orderId} berhasil diterima!`);
-                  setTargetOrderAction(null);
-                }}
-                className="px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors cursor-pointer"
+                onClick={() => handleAcceptOrder(targetOrderAction)}
+                className="px-4 py-2 text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors cursor-pointer shadow-xs"
               >
-                Ya, Terima Pesanan
+                Ya, Terima &amp; Terbitkan Faktur
               </button>
             </div>
           </div>
@@ -241,7 +387,7 @@ export default function OrderTable() {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
           <div className="relative w-full max-w-md p-6 bg-white rounded-2xl shadow-xl transition-all">
             <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-              <h3 className="text-base font-semibold text-rose-600">Tolak Pesanan</h3>
+              <h3 className="text-base font-semibold text-rose-600">Konfirmasi Tolak Pesanan</h3>
               <button
                 type="button"
                 onClick={() => {
@@ -254,11 +400,18 @@ export default function OrderTable() {
               </button>
             </div>
 
-            <div className="py-4 space-y-3">
+            <div className="py-4 space-y-2">
               <p className="text-sm text-gray-600">
                 Apakah Anda yakin ingin menolak pesanan{" "}
-                <span className="font-semibold text-gray-900">{targetOrderAction.orderId}</span>?
+                <span className="font-bold text-gray-900">{targetOrderAction.orderId}</span> dari{" "}
+                <span className="font-semibold text-gray-900">{targetOrderAction.sppg}</span>?
               </p>
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800">
+                <p className="font-semibold">Informasi:</p>
+                <p className="mt-0.5 text-[11px] text-rose-700">
+                  Status pesanan akan langsung bertuliskan <strong>Ditolak</strong> dan dialihkan ke bagian <strong>Riwayat Pesanan</strong>.
+                </p>
+              </div>
             </div>
 
             <div className="flex justify-end gap-2 pt-4 border-t border-gray-100">
@@ -274,14 +427,10 @@ export default function OrderTable() {
               </button>
               <button
                 type="button"
-                onClick={() => {
-                  setIsModalOpen3(false);
-                  triggerToast(`Pesanan ${targetOrderAction.orderId} telah ditolak!`);
-                  setTargetOrderAction(null);
-                }}
-                className="px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition-colors cursor-pointer"
+                onClick={() => handleRejectOrder(targetOrderAction)}
+                className="px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition-colors cursor-pointer shadow-xs"
               >
-                Tolak Pesanan
+                Ya, Tolak Pesanan
               </button>
             </div>
           </div>

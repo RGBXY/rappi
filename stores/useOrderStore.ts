@@ -18,12 +18,19 @@ export interface OrderItem {
   orderId: string;
   sppg: string;
   date: string;
+  status: "Menunggu Konfirmasi" | "Diterima" | "Ditolak";
   products: OrderProduct[];
 }
 
 // 3. Interface State & Actions Store
 interface OrderState {
   order: OrderItem[];
+  acceptOrder: (orderId: string) => void;
+  rejectOrder: (orderId: string) => void;
+  updateOrderStatus: (
+    orderId: string,
+    status: "Menunggu Konfirmasi" | "Diterima" | "Ditolak"
+  ) => void;
 }
 
 export const useOrderStore = create<OrderState>()(
@@ -35,6 +42,7 @@ export const useOrderStore = create<OrderState>()(
           orderId: "ORD-251026-04",
           sppg: "SPPG Kulon Progo Galur Pandowan",
           date: "25-10-2026",
+          status: "Diterima",
           products: [
             {
               stockId: "STK-251026-01",
@@ -61,6 +69,7 @@ export const useOrderStore = create<OrderState>()(
           orderId: "ORD-261026-04",
           sppg: "SPPG Kulon Progo Nanggulan Donomulyo",
           date: "26-10-2026",
+          status: "Diterima",
           products: [
             {
               stockId: "STK-251026-01",
@@ -82,7 +91,79 @@ export const useOrderStore = create<OrderState>()(
             },
           ],
         },
+        {
+          id: 3,
+          orderId: "ORD-281026-01",
+          sppg: "SPPG Kulon Progo Wates Bendungan",
+          date: "28-10-2026",
+          status: "Menunggu Konfirmasi",
+          products: [
+            {
+              stockId: "STK-251026-02",
+              productId: "PRD-251026-06",
+              name: "Telur Ayam Ras Segar",
+              hargaSatuan: 28000,
+              qty: 40,
+              satuan: "Kg",
+              date: "28-10-2026",
+            },
+            {
+              stockId: "STK-251026-01",
+              productId: "PRD-251026-01",
+              name: "Beras Pandan Wangi",
+              hargaSatuan: 14000,
+              qty: 60,
+              satuan: "Kg",
+              date: "28-10-2026",
+            },
+          ],
+        },
+        {
+          id: 4,
+          orderId: "ORD-301026-02",
+          sppg: "SPPG Sleman Depok Caturtunggal",
+          date: "30-10-2026",
+          status: "Menunggu Konfirmasi",
+          products: [
+            {
+              stockId: "STK-251026-01",
+              productId: "PRD-251026-04",
+              name: "Pisang Cavendish",
+              hargaSatuan: 7000,
+              qty: 45,
+              satuan: "Sisir",
+              date: "30-10-2026",
+            },
+            {
+              stockId: "STK-251026-02",
+              productId: "PRD-251026-05",
+              name: "Jagung Manis",
+              hargaSatuan: 6500,
+              qty: 30,
+              satuan: "Kg",
+              date: "30-10-2026",
+            },
+          ],
+        },
       ],
+      acceptOrder: (orderId) =>
+        set((state) => ({
+          order: state.order.map((o) =>
+            o.orderId === orderId ? { ...o, status: "Diterima" } : o
+          ),
+        })),
+      rejectOrder: (orderId) =>
+        set((state) => ({
+          order: state.order.map((o) =>
+            o.orderId === orderId ? { ...o, status: "Ditolak" } : o
+          ),
+        })),
+      updateOrderStatus: (orderId, status) =>
+        set((state) => ({
+          order: state.order.map((o) =>
+            o.orderId === orderId ? { ...o, status } : o
+          ),
+        })),
     }),
     {
       name: "order-storage", 
