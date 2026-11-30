@@ -65,17 +65,14 @@ export default function BarangMasukTable() {
     setTimeout(() => setShowToast(false), 3000);
   };
 
-  // Daftar pesanan yang telah dibayar (Lunas)
-  const paidOrders = store.orders.filter((order) => {
-    const isPaid = store.invoices.some(
-      (inv) => inv.orderId === order.orderId && inv.status === "Lunas"
-    );
-    return isPaid || order.status === "Diterima" || order.status === "Selesai";
-  });
+  // Daftar pesanan yang telah berstatus Diterima oleh SPPG
+  const acceptedOrders = store.orders.filter(
+    (order) => order.status === "Diterima" || order.status === "Selesai"
+  );
 
   // Buka Modal Scan dan inisialisasi data order
   const handleOpenScanModal = () => {
-    const defaultOrder = paidOrders.length > 0 ? paidOrders[0] : store.orders[0];
+    const defaultOrder = acceptedOrders.length > 0 ? acceptedOrders[0] : null;
     if (defaultOrder) {
       setSelectedOrderId(defaultOrder.orderId);
       loadOrderDraft(defaultOrder);
@@ -546,21 +543,27 @@ export default function BarangMasukTable() {
 
             <form onSubmit={handleScanSubmit}>
               <div className="py-4 space-y-4">
-                {/* 1. Pemilihan Pesanan Lunas */}
+                {/* 1. Pemilihan Pesanan Diterima */}
                 <div>
                   <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                    Pilih Data Pesanan (Telah Dibayar / Lunas):
+                    Pilih Data Pesanan (Status: Diterima):
                   </label>
                   <select
                     value={selectedOrderId}
                     onChange={(e) => handleOrderChange(e.target.value)}
                     className="w-full px-3.5 py-2.5 text-sm text-gray-900 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-emerald-600 shadow-2xs font-medium"
                   >
-                    {store.orders.map((order) => (
-                      <option key={order.orderId} value={order.orderId}>
-                        {order.orderId} — {order.koperasi} ({order.date})
+                    {acceptedOrders.length === 0 ? (
+                      <option value="" disabled>
+                        Belum ada pesanan yang berstatus Diterima
                       </option>
-                    ))}
+                    ) : (
+                      acceptedOrders.map((order) => (
+                        <option key={order.orderId} value={order.orderId}>
+                          {order.orderId} — {order.koperasi} ({order.date})
+                        </option>
+                      ))
+                    )}
                   </select>
                 </div>
 

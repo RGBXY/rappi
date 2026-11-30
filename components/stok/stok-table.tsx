@@ -273,9 +273,12 @@ export default function StockTable() {
     setOrderOutItems(items);
   };
 
+  // Filter pesanan yang sudah berstatus Diterima
+  const acceptedOrders = orders.filter((o) => o.status === "Diterima");
+
   // Buka Modal Stok Keluar
   const handleOpenStockOutModal = () => {
-    const firstOrder = orders.length > 0 ? orders[0] : null;
+    const firstOrder = acceptedOrders.length > 0 ? acceptedOrders[0] : null;
     if (firstOrder) {
       setSelectedOrderId(firstOrder.orderId);
       loadOrderItemsToScan(firstOrder.orderId);
@@ -1001,16 +1004,22 @@ export default function StockTable() {
                       }}
                       className="w-full px-3.5 py-2 text-sm text-gray-900 bg-white border border-gray-200 rounded-xl focus:outline-none focus:border-emerald-600 font-medium"
                     >
-                      {orders.map((ord) => (
-                        <option key={ord.orderId} value={ord.orderId}>
-                          {ord.orderId} • {ord.sppg} ({ord.products.length} Komoditas) - {ord.date}
+                      {acceptedOrders.length === 0 ? (
+                        <option value="" disabled>
+                          Belum ada pesanan yang berstatus Diterima
                         </option>
-                      ))}
+                      ) : (
+                        acceptedOrders.map((ord) => (
+                          <option key={ord.orderId} value={ord.orderId}>
+                            {ord.orderId} • {ord.sppg} ({ord.products.length} Komoditas) - {ord.date}
+                          </option>
+                        ))
+                      )}
                     </select>
 
                     {selectedOrderId && (
                       <p className="text-xs text-emerald-700 font-medium pt-1">
-                        Tujuan Distribusi: {orders.find((o) => o.orderId === selectedOrderId)?.sppg}
+                        Tujuan Distribusi: {acceptedOrders.find((o) => o.orderId === selectedOrderId)?.sppg}
                       </p>
                     )}
                   </div>
