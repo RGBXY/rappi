@@ -23,7 +23,7 @@ export default function TabNavigation({
 }: TabNavigationProps) {
   return (
     <div
-      className={`flex items-center gap-1.5 overflow-x-auto bg-gray-100 p-2 rounded-2xl ${className}`}
+      className={`flex items-center gap-2 overflow-x-auto bg-gray-200/70 border border-gray-300/60 p-2 rounded-2xl ${className}`}
     >
       {tabs.map((tab) => {
         const isActive = activeTab === tab.label;
@@ -33,15 +33,15 @@ export default function TabNavigation({
             key={tab.label}
             type="button"
             onClick={() => onChange(tab.label)}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
+            className={`flex items-center gap-2.5 px-4.5 py-2.5 rounded-xl text-base whitespace-nowrap transition-all cursor-pointer ${
               isActive
-                ? "bg-white border border-gray-200 text-gray-900 shadow-2xs font-semibold"
-                : "text-gray-500 hover:text-gray-800 hover:bg-gray-200"
+                ? "bg-white border-2 border-emerald-600 text-emerald-950 shadow-xs font-bold"
+                : "text-gray-700 hover:text-gray-950 hover:bg-gray-300/70 font-semibold"
             }`}
           >
             <span>{tab.label}</span>
             {tab.badge !== undefined && (
-              <span className="min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center">
+              <span className="min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-xs font-bold flex items-center justify-center shadow-xs">
                 {tab.badge}
               </span>
             )}

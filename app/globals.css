@@ -2,41 +2,41 @@
 
 :root {
   --background: oklch(0.9911 0 0);
-  --foreground: oklch(0.3729 0.0306 259.7328);
+  --foreground: oklch(0.18 0.02 260); /* Teks gelap tajam & kontras tinggi */
   --card: oklch(1.0000 0 0);
-  --card-foreground: oklch(0.3729 0.0306 259.7328);
+  --card-foreground: oklch(0.18 0.02 260);
   --popover: oklch(1.0000 0 0);
-  --popover-foreground: oklch(0.3729 0.0306 259.7328);
-  --primary: oklch(0.7227 0.1920 149.5793);
+  --popover-foreground: oklch(0.18 0.02 260);
+  --primary: oklch(0.65 0.20 149.5); /* Hijau primer tegas dan ramah visual */
   --primary-foreground: oklch(1.0000 0 0);
   --secondary: oklch(0.9401 0 0);
-  --secondary-foreground: oklch(0.4461 0.0263 256.8018);
+  --secondary-foreground: oklch(0.25 0.02 260);
   --muted: oklch(0.9670 0.0029 264.5419);
-  --muted-foreground: oklch(0.5510 0.0234 264.3637);
+  --muted-foreground: oklch(0.38 0.02 260);
   --accent: oklch(0.9505 0.0507 163.0508);
-  --accent-foreground: oklch(0.3729 0.0306 259.7328);
-  --destructive: oklch(0.6368 0.2078 25.3313);
+  --accent-foreground: oklch(0.18 0.02 260);
+  --destructive: oklch(0.60 0.22 25);
   --destructive-foreground: oklch(1.0000 0 0);
-  --border: oklch(0.9276 0.0058 264.5313);
-  --input: oklch(0.9276 0.0058 264.5313);
-  --ring: oklch(0.7227 0.1920 149.5793);
-  --chart-1: oklch(0.7227 0.1920 149.5793);
+  --border: oklch(0.85 0.01 260);
+  --input: oklch(0.85 0.01 260);
+  --ring: oklch(0.65 0.20 149.5);
+  --chart-1: oklch(0.65 0.20 149.5);
   --chart-2: oklch(0.6959 0.1491 162.4796);
   --chart-3: oklch(0.5960 0.1274 163.2254);
   --chart-4: oklch(0.5081 0.1049 165.6121);
   --chart-5: oklch(0.4318 0.0865 166.9128);
   --sidebar: oklch(0.9911 0 0);
-  --sidebar-foreground: oklch(0.3729 0.0306 259.7328);
-  --sidebar-primary: oklch(0.7227 0.1920 149.5793);
+  --sidebar-foreground: oklch(0.18 0.02 260);
+  --sidebar-primary: oklch(0.65 0.20 149.5);
   --sidebar-primary-foreground: oklch(1.0000 0 0);
   --sidebar-accent: oklch(0.9505 0.0507 163.0508);
-  --sidebar-accent-foreground: oklch(0.3729 0.0306 259.7328);
-  --sidebar-border: oklch(0.9276 0.0058 264.5313);
-  --sidebar-ring: oklch(0.7227 0.1920 149.5793);
+  --sidebar-accent-foreground: oklch(0.18 0.02 260);
+  --sidebar-border: oklch(0.85 0.01 260);
+  --sidebar-ring: oklch(0.65 0.20 149.5);
   --font-sans: DM Sans, sans-serif;
   --font-serif: Lora, serif;
   --font-mono: IBM Plex Mono, monospace;
-  --radius: 0.5rem;
+  --radius: 0.625rem;
   --shadow-x: 0px;
   --shadow-y: 4px;
   --shadow-blur: 8px;
@@ -57,19 +57,19 @@
 
 .dark {
   --background: oklch(0.2077 0.0398 265.7549);
-  --foreground: oklch(0.8717 0.0093 258.3382);
+  --foreground: oklch(0.92 0.0093 258.3382);
   --card: oklch(0.2795 0.0368 260.0310);
-  --card-foreground: oklch(0.8717 0.0093 258.3382);
+  --card-foreground: oklch(0.92 0.0093 258.3382);
   --popover: oklch(0.2795 0.0368 260.0310);
-  --popover-foreground: oklch(0.8717 0.0093 258.3382);
+  --popover-foreground: oklch(0.92 0.0093 258.3382);
   --primary: oklch(0.7729 0.1535 163.2231);
   --primary-foreground: oklch(0.2077 0.0398 265.7549);
   --secondary: oklch(0.3351 0.0331 260.9120);
-  --secondary-foreground: oklch(0.7118 0.0129 286.0665);
+  --secondary-foreground: oklch(0.85 0.0129 286.0665);
   --muted: oklch(0.2463 0.0275 259.9628);
-  --muted-foreground: oklch(0.5510 0.0234 264.3637);
+  --muted-foreground: oklch(0.65 0.0234 264.3637);
   --accent: oklch(0.3729 0.0306 259.7328);
-  --accent-foreground: oklch(0.7118 0.0129 286.0665);
+  --accent-foreground: oklch(0.85 0.0129 286.0665);
   --destructive: oklch(0.6368 0.2078 25.3313);
   --destructive-foreground: oklch(0.2077 0.0398 265.7549);
   --border: oklch(0.4461 0.0263 256.8018);
@@ -81,17 +81,17 @@
   --chart-4: oklch(0.6959 0.1491 162.4796);
   --chart-5: oklch(0.5960 0.1274 163.2254);
   --sidebar: oklch(0.2795 0.0368 260.0310);
-  --sidebar-foreground: oklch(0.8717 0.0093 258.3382);
+  --sidebar-foreground: oklch(0.92 0.0093 258.3382);
   --sidebar-primary: oklch(0.7729 0.1535 163.2231);
   --sidebar-primary-foreground: oklch(0.2077 0.0398 265.7549);
   --sidebar-accent: oklch(0.3729 0.0306 259.7328);
-  --sidebar-accent-foreground: oklch(0.7118 0.0129 286.0665);
+  --sidebar-accent-foreground: oklch(0.85 0.0129 286.0665);
   --sidebar-border: oklch(0.4461 0.0263 256.8018);
   --sidebar-ring: oklch(0.7729 0.1535 163.2231);
   --font-sans: DM Sans, sans-serif;
   --font-serif: Lora, serif;
   --font-mono: IBM Plex Mono, monospace;
-  --radius: 0.5rem;
+  --radius: 0.625rem;
   --shadow-x: 0px;
   --shadow-y: 4px;
   --shadow-blur: 8px;
@@ -169,4 +169,128 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* ==========================================================================
+   DESAIN RAMAH LANSIA (SENIOR-FRIENDLY & ACCESSIBILITY ENHANCEMENTS)
+   ========================================================================== */
+
+/* 1. Skala font dasar dinaikkan secara global agar nyaman dibaca orang tua */
+html {
+  font-size: 18px;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (min-width: 1280px) {
+  html {
+    font-size: 18.5px;
+  }
+}
+
+body {
+  color: #111827;
+  font-weight: 450;
+  letter-spacing: -0.01em;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 2. Peningkatan ukuran font kecil & mikro ke ukuran yang mudah terbaca */
+.text-\[10px\],
+.text-\[11px\] {
+  font-size: 0.85rem !important;
+  line-height: 1.3rem !important;
+  font-weight: 600 !important;
+}
+
+.text-xs {
+  font-size: 0.95rem !important;
+  line-height: 1.45rem !important;
+}
+
+.text-sm {
+  font-size: 1.05rem !important;
+  line-height: 1.55rem !important;
+}
+
+.text-base {
+  font-size: 1.15rem !important;
+  line-height: 1.65rem !important;
+}
+
+.text-lg {
+  font-size: 1.3rem !important;
+  line-height: 1.75rem !important;
+}
+
+.text-xl {
+  font-size: 1.5rem !important;
+  line-height: 2rem !important;
+}
+
+.text-2xl {
+  font-size: 1.85rem !important;
+  line-height: 2.25rem !important;
+}
+
+/* 3. Peningkatan kontras teks abu-abu agar tidak pudar di mata lansia */
+.text-gray-400 {
+  color: #6b7280 !important;
+}
+
+.text-gray-500 {
+  color: #4b5563 !important;
+}
+
+.text-gray-600 {
+  color: #374151 !important;
+}
+
+/* 4. Input, Dropdown & Textarea Ramah Sentuh & Mudah Dilihat */
+input,
+select,
+textarea {
+  font-size: 1rem !important;
+  color: #111827 !important;
+  border-color: #cbd5e1 !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid #059669 !important;
+  outline-offset: 1px !important;
+  border-color: #059669 !important;
+}
+
+/* 5. Tabel Ramah Lansia: Padding baris lebih lega, header tegas, hover jelas */
+table th {
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  color: #1f2937 !important;
+  background-color: #f3f4f6 !important;
+  padding-top: 0.875rem !important;
+  padding-bottom: 0.875rem !important;
+  letter-spacing: 0.01em;
+}
+
+table td {
+  font-size: 1rem !important;
+  padding-top: 0.875rem !important;
+  padding-bottom: 0.875rem !important;
+  color: #1f2937;
+}
+
+table tr {
+  border-bottom: 1px solid #e5e7eb !important;
+}
+
+table tr:hover {
+  background-color: #f0fdf4 !important;
+}
+
+/* 6. Tombol Aksi & Interaksi yang Lebih Nyaman & Tegas */
+button {
+  font-weight: 600;
 }
