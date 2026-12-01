@@ -20,7 +20,7 @@ export default function DashboardShell({
   const currentUser = useAuthStore((s) => s.currentUser);
 
   const handleToggleSidebar = () => {
-    if (typeof window !== "undefined" && window.innerWidth < 768) {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
       setMobileSidebarOpen((prev) => !prev);
     } else {
       setDesktopSidebarOpen((prev) => !prev);

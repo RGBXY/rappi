@@ -32,11 +32,11 @@ export default function SidebarDashboard({
 
   return (
     <>
-      {/* 1. Backdrop Gelap di Mobile */}
+      {/* 1. Backdrop Gelap di Mobile & Tablet (Overlay) */}
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-xs md:hidden"
+          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-xs lg:hidden"
         />
       )}
 
@@ -45,9 +45,9 @@ export default function SidebarDashboard({
         className={`
           fixed top-0 bottom-0 left-0 z-40 w-72 bg-white border-r flex flex-col
           transition-all duration-300 ease-in-out
-          ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
-          md:sticky md:top-0 md:h-screen md:shrink-0 md:translate-x-0 md:overflow-hidden
-          ${desktopOpen ? "md:w-72 md:border-r" : "md:w-0 md:border-r-0"}
+          ${mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"}
+          lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 lg:overflow-hidden lg:shadow-none
+          ${desktopOpen ? "lg:w-72 lg:border-r" : "lg:w-0 lg:border-r-0"}
         `}
       >
         <div className="w-72 h-full flex flex-col">
